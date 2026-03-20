@@ -6,6 +6,7 @@ import {
   DefaultTheme,
   Text,
   TextInput,
+  Menu,
   Button,
   ActivityIndicator,
   Card,
@@ -53,6 +54,37 @@ export default function App() {
     color: '#ffffff',
   };
 
+  const estados = [
+    { label: 'Acre', value: 'AC' },
+    { label: 'Alagoas', value: 'AL' },
+    { label: 'Amapá', value: 'AP' },
+    { label: 'Amazonas', value: 'AM' },
+    { label: 'Bahia', value: 'BA' },
+    { label: 'Ceará', value: 'CE' },
+    { label: 'Espírito Santo', value: 'ES' },
+    { label: 'Goiás', value: 'GO' },
+    { label: 'Maranhão', value: 'MA' },
+    { label: 'Mato Grosso', value: 'MT' },
+    { label: 'Mato Grosso do Sul', value: 'MS' },
+    { label: 'Minas Gerais', value: 'MG' },
+    { label: 'Pará', value: 'PA' },
+    { label: 'Paraíba', value: 'PB' },
+    { label: 'Paraná', value: 'PR' },
+    { label: 'Pernambuco', value: 'PE' },
+    { label: 'Piauí', value: 'PI' },
+    { label: 'Rio de Janeiro', value: 'RJ' },
+    { label: 'Rio Grande do Norte', value: 'RN' },
+    { label: 'Rio Grande do Sul', value: 'RS' },
+    { label: 'Rondônia', value: 'RO' },
+    { label: 'Roraima', value: 'RR' },
+    { label: 'Santa Catarina', value: 'SC' },
+    { label: 'São Paulo', value: 'SP' },
+    { label: 'Sergipe', value: 'SE' },
+    { label: 'Tocantins', value: 'TO' },
+  ];
+
+  const [estadoMenuVisible, setEstadoMenuVisible] = useState(false);
+
   const buscarCep = async () => {
     const cleanedCep = cepInput.replace(/[^0-9]/g, '');
 
@@ -99,7 +131,7 @@ export default function App() {
       <ScrollView contentContainerStyle={{ padding: 16, backgroundColor: '#000000', minHeight: '100%' }} keyboardShouldPersistTaps="handled">
         <Card style={cardStyle}>
           <Card.Title
-            title="C.R.I.S."
+            title="CEP Radical"
             titleStyle={textStyle}
             subtitle="ViaCEP API"
             subtitleStyle={textStyle}
@@ -146,23 +178,83 @@ export default function App() {
         {address.logradouro !== '' && (
           <Card style={cardStyle}>
             <Card.Title
-              title="Endereço Encontrado"
+              title="Endereço Radical"
               titleStyle={textStyle}
               left={(props) => <Avatar.Icon {...props} icon="home" />}
             />
             <Card.Content>
-              <Text style={{ marginBottom: 8, color: '#ffffff' }}>
-                <Text style={{ fontWeight: 'bold', color: '#ffffff' }}>Logradouro:</Text> {address.logradouro}
-              </Text>
-              <Text style={{ marginBottom: 8, color: '#ffffff' }}>
-                <Text style={{ fontWeight: 'bold', color: '#ffffff' }}>Bairro:</Text> {address.bairro}
-              </Text>
-              <Text style={{ marginBottom: 8, color: '#ffffff' }}>
-                <Text style={{ fontWeight: 'bold', color: '#ffffff' }}>Cidade:</Text> {address.localidade}
-              </Text>
-              <Text style={{ marginBottom: 8, color: '#ffffff' }}>
-                <Text style={{ fontWeight: 'bold', color: '#ffffff' }}>Estado:</Text> {address.uf}
-              </Text>
+              <TextInput
+                label="Logradouro"
+                mode="outlined"
+                value={address.logradouro}
+                onChangeText={(text) => setAddress((prev) => ({ ...prev, logradouro: text }))}
+                style={{ marginBottom: 12, backgroundColor: '#121212', borderColor: theme.colors.primary }}
+                textColor="#FFFFFF"
+                outlineColor={theme.colors.primary}
+                activeUnderlineColor={theme.colors.primary}
+                theme={{ colors: { text: '#FFFFFF', placeholder: '#A1A1A1' } }}
+              />
+
+              <TextInput
+              
+                label="Bairro"
+                mode="outlined"
+                value={address.bairro}
+                onChangeText={(text) => setAddress((prev) => ({ ...prev, bairro: text }))}
+                style={{ marginBottom: 12, backgroundColor: '#121212', borderColor: theme.colors.primary }}
+                textColor="#FFFFFF"
+                outlineColor={theme.colors.primary}
+                activeUnderlineColor={theme.colors.primary}
+                theme={{ colors: { text: '#FFFFFF', placeholder: '#A1A1A1' } }}
+              />
+
+              <TextInput
+                label="Cidade"
+                mode="outlined"
+                value={address.localidade}
+                onChangeText={(text) => setAddress((prev) => ({ ...prev, localidade: text }))}
+                style={{ marginBottom: 12, backgroundColor: '#121212', borderColor: theme.colors.primary }}
+                textColor="#FFFFFF"
+                outlineColor={theme.colors.primary}
+                activeUnderlineColor={theme.colors.primary}
+                theme={{ colors: { text: '#FFFFFF', placeholder: '#A1A1A1' } }}
+              />
+
+              <Menu
+                visible={estadoMenuVisible}
+                onDismiss={() => setEstadoMenuVisible(false)}
+                anchor={
+                  <Button
+                    mode="outlined"
+                    onPress={() => setEstadoMenuVisible(true)}
+                    style={{
+                      marginBottom: 12,
+                      backgroundColor: '#121212',
+                      borderColor: theme.colors.primary,
+                      borderWidth: 1,
+                      borderRadius: 4,
+                      alignSelf: 'stretch',
+                    }}
+                    contentStyle={{ flexDirection: 'row', justifyContent: 'flex-start', paddingVertical: 6, paddingHorizontal: 12, alignItems: 'center' }}
+                    labelStyle={{ color: '#FFFFFF', textAlign: 'left' }}
+                    uppercase={false}
+                    textColor="#FFFFFF"
+                  >
+                    {address.uf ? `${address.uf} — ${estados.find(e => e.value === address.uf)?.label || ''}` : 'Estado'}
+                  </Button>
+                }
+              >
+                {estados.map((est) => (
+                  <Menu.Item
+                    key={est.value}
+                    onPress={() => {
+                      setAddress((prev) => ({ ...prev, uf: est.value }));
+                      setEstadoMenuVisible(false);
+                    }}
+                    title={`${est.label} (${est.value})`}
+                  />
+                ))}
+              </Menu>
             </Card.Content>
             <Card.Content>
               <TextInput
